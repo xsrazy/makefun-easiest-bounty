@@ -96,6 +96,21 @@ def output_dir() -> Path:
     return Path(directory)
 
 
+def verify_candidates() -> None:
+    """Check the candidate table is consistent before choosing.
+
+    Every candidate must itself be exactly one word, and the chosen
+    word must be one of the candidates that were judged. A table that
+    fails either check is a programming error, so it raises instead
+    of letting the program write a word that was never weighed.
+    """
+    for candidate in CANDIDATES:
+        if not candidate or len(candidate.split()) != 1:
+            raise ValueError("candidate is not exactly one word: %r" % candidate)
+    if CHOSEN_WORD not in CANDIDATES:
+        raise ValueError("chosen word was never judged: %r" % CHOSEN_WORD)
+
+
 def choose_word() -> str:
     """Return the single word this entry submits.
 
@@ -161,6 +176,7 @@ def summarize_selection() -> str:
 
 def main() -> None:
     """Choose the word, validate it, and write the entry file."""
+    verify_candidates()
     word = validate_word(choose_word())
     target = write_entry(word, output_dir())
     print("wrote %s (%d bytes)" % (target, len(word.encode("utf-8"))))
